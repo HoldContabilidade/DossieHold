@@ -1994,7 +1994,7 @@ html, body, #print-root { -webkit-print-color-adjust: exact; print-color-adjust:
 </dialog>
 
 <footer class="shell-footer shell-container p-4 text-center">
-<p class="text-xs muted m-0">Dossiê da Empresa • HOLD Assessoria e Consultoria Contábil • Os dados ficam salvos apenas neste navegador</p>
+<p class="text-xs muted m-0">Dossiê da Empresa • HOLD Assessoria e Consultoria Contábil • Os dados ficam salvos apenas neste navegador • Versão 02/12/2026</p>
 </footer>
 
 <div id="print-root"></div>
@@ -2330,11 +2330,16 @@ el.className = 'pdf-render';
 el.innerHTML = buildPrintHtml(state);
 wrap.appendChild(el);
 document.body.appendChild(wrap);
+const posX = window.scrollX, posY = window.scrollY;
+const rolagemSuave = document.documentElement.style.scrollBehavior;
+document.documentElement.style.scrollBehavior = 'auto';
+window.scrollTo(0, 0);
+await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 try {
 const pdf = await window.html2pdf().set({
 margin: [10, 12, 12, 12],
 image: { type: 'jpeg', quality: 0.95 },
-html2canvas: { scale: 2, backgroundColor: '#ffffff', logging: false },
+html2canvas: { scale: 2, backgroundColor: '#ffffff', logging: false, scrollX: 0, scrollY: 0 },
 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
 pagebreak: { mode: ['css', 'legacy'], avoid: ['.pd-section', '.pd-pair', '.pd-id-item', 'tr'] }
 }).from(el).toPdf().get('pdf');
@@ -2343,6 +2348,8 @@ pdf.setProperties({ title: 'Dossiê da Empresa - ' + (state.empresaNome || ''), 
 return pdf.output('blob');
 } finally {
 wrap.remove();
+window.scrollTo(posX, posY);
+document.documentElement.style.scrollBehavior = rolagemSuave;
 }
 }
 const salvos = { pdf: false, json: false };
